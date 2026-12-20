@@ -6,21 +6,20 @@ export const LOGEMENT_MEDIA = {
   "radiateur-emboue": {
     curative: {
       kind: "equipment",
-      image: "/assets/tradeshow/zones/radiator-thermal-before-v3.png",
+      image: LOGEMENT_SCENE.before,
       label: "Désembouage du radiateur",
       location: "Logement · nettoyage du réseau de chauffage",
-      productVideo: "/assets/tradeshow/motion/logement-higgsfield/radiator-flushing-5s.mp4",
-      motionVideo: "/assets/tradeshow/motion/logement-higgsfield/radiator-flushing-5s.mp4",
+      motionVideo: "",
       motionPoster: "/assets/tradeshow/motion/explainers/radiator.jpg",
     },
     preventive: {
       kind: "equipment",
       image: "/assets/tradeshow/equipment/technical/magnetic-filter-loop-poster.jpg",
-      label: "Filtre magnétique de protection",
-      location: "Chaufferie commune · filtration après désembouage",
+      label: "Filtre désemboueur · conditionnement ECO²L",
+      location: "Chaufferie · filtration sur retour",
       productVideo: "/assets/tradeshow/motion/magnetic-filter.mp4",
-      motionVideo: "/assets/tradeshow/motion/explainers/filter.mp4",
-      motionPoster: "/assets/tradeshow/motion/explainers/filter.jpg",
+      motionVideo: "/assets/tradeshow/motion/film-dosing-corrected-5s.mp4",
+      motionPoster: "/assets/tradeshow/equipment/technical/film-dosing-clean-v3.png",
     },
   },
   "douche-entartrage": {
@@ -36,7 +35,7 @@ export const LOGEMENT_MEDIA = {
     preventive: {
       kind: "equipment",
       image: "/assets/tradeshow/equipment/technical/water-softener-simplex-loop-poster.jpg",
-      label: "Adoucisseur d’eau simplex",
+      label: "Adoucisseur d’eau",
       location: "Local technique commun · adoucissement en amont",
       productVideo: "/assets/tradeshow/motion/water-softener-product-loop-v2.mp4",
       motionVideo: "/assets/tradeshow/motion/explainers/softener.mp4",
@@ -55,11 +54,11 @@ export const LOGEMENT_MEDIA = {
     },
     preventive: {
       kind: "equipment",
-      image: "/assets/tradeshow/equipment/client-reference/preparateur-ecs-1500l.png",
-      label: "Production ECS · échangeur et ballon",
-      location: "Local technique commun · production et distribution ECS",
-      motionVideo: "/assets/tradeshow/motion/explainers/ecs-recovery.mp4",
-      motionPoster: "/assets/tradeshow/motion/explainers/ecs-recovery.jpg",
+      image: "/assets/tradeshow/zones/sink-observation-after-v3.png",
+      label: "Lavabo · eau chaude rétablie",
+      location: "Logement · contrôle du point de puisage",
+      motionVideo: "",
+      motionPoster: "/assets/tradeshow/zones/sink-observation-after-v3.png",
     },
   },
 } satisfies Record<string, { curative: ScenarioStepMedia; preventive: ScenarioStepMedia }>;

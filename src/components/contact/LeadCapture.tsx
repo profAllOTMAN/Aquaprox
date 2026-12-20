@@ -46,6 +46,11 @@ export function LeadCapture({ zone, onContinue }: { zone: LeadZone; onContinue: 
   </div>;
 }
 
+export function LeadProjectButton({ zone }: { zone: LeadZone }) {
+  const [open, setOpen] = useState(false);
+  return <><button className="lead-project-button" type="button" onClick={() => setOpen(true)}>Vous avez un projet ? Parlons-en<ArrowRight size={18} /></button>{open && <ContactQr zone={zone} onClose={() => setOpen(false)} />}</>;
+}
+
 export function ZoneLeadPrompt({ zone }: { zone: LeadZone }) {
   const [dismissed, setDismissed] = useState(false);
   if (dismissed) return null;

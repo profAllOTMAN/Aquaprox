@@ -1,4 +1,6 @@
 .lead-choice { display: grid; gap: 10px; margin-top: auto; }
+.trade-scene-title .lead-project-button{width:max-content;max-width:100%;margin-top:18px;position:relative;z-index:6}
+.trade-journey-end{position:absolute;inset:0;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 55% 25%,#123b54,#061b2c 70%);color:#edfaff}.trade-journey-end-card{width:min(600px,100%);padding:clamp(24px,5vw,50px);border:1px solid #609db7;background:#0a2238}.trade-journey-end-card h1{font-size:clamp(32px,4vw,54px);line-height:1.06;margin:20px 0}.trade-journey-end-card p{font-size:18px;line-height:1.5;color:#c1d9e5}.trade-end-badge{display:flex;align-items:center;gap:12px;color:#91d6f0;font-weight:700;text-transform:uppercase;letter-spacing:.12em}.trade-end-return{display:flex;align-items:center;gap:10px;margin-top:24px;padding:12px 0;color:#91d6f0;text-decoration:underline}
 .lead-zone-prompt { position: absolute; z-index: 5; right: 28px; bottom: 26px; width: min(360px, calc(100% - 40px)); padding: 12px; border: 1px solid #36596f; background: #091f35f5; border-radius: 4px; box-shadow: 0 12px 40px #0005; }
 .lead-zone-prompt .boiler-primary { margin-top: 0; font-size: 14px; min-height: 48px; }
 @media (max-width: 1000px) { .lead-zone-prompt { bottom: auto; top: 158px; right: 20px; } }

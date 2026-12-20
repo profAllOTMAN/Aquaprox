@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowLeft, ArrowRight, Check, CheckCircle2, Lightbulb, Pause, Play, Plus, RotateCcw, Snowflake, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, Lightbulb, Pause, Play, Plus, Snowflake, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { boilerRoomScenarios, type BoilerRoomScenario, type ScenarioStepMedia } from "@/data/boilerRoomScenarios";
 import { BOILER_ROOM_REGIONS, BOILER_ROOM_SCENE } from "@/data/boilerRoomScene";
@@ -13,13 +13,14 @@ import { GainesEvidence, GainesReadings } from "./GainesReadings";
 import { GlobalSceneComparison, type SceneComparisonPlan } from "./GlobalSceneComparison";
 import "./BoilerRoomGame.css";
 import { LeadCapture, ZoneLeadPrompt } from "@/components/contact/LeadCapture";
+import { ProcessExplainer, type ProcessKind } from "./ProcessExplainer";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 type Phase = "question" | "feedback" | "treatment" | "treatmentFeedback" | "action" | "installed";
 
 const inquiries: Record<string, { explanation: string; treatment: string; choices: string[]; answer: string; hint: string; treatmentWhy: string }> = {
   "corrosion-boues": {
-    explanation: "Ces dépôts noirs adhèrent aux barreaux aimantés : ce sont des particules ferreuses issues de la corrosion du réseau. Elles forment des boues qui perturbent la circulation.",
+    explanation: "Les matières ferreuses retenues par le filtre en Y proviennent de la corrosion du réseau. Elles forment des boues qui perturbent la circulation.",
     treatment: "Comment traiter ces dépôts durablement ?",
     choices: ["Installer uniquement un adoucisseur", "Désembouer, puis filtrer et protéger le réseau", "Augmenter la température"],
     answer: "Désembouer, puis filtrer et protéger le réseau",
@@ -27,7 +28,7 @@ const inquiries: Record<string, { explanation: string; treatment: string; choice
     treatmentWhy: "Le désembouage retire les dépôts existants. Les barreaux aimantés captent ensuite les particules ferreuses et la poche retient les autres boues ; le traitement filmogène complète la protection du métal.",
   },
   "air-degazage": {
-    explanation: "Les gouttelettes et les coulures autour du purgeur signalent une perte d’eau à contrôler. Dans ce scénario, elle s’accompagne d’une pression insuffisante ou instable ; la mesure de pression confirme le diagnostic.",
+    explanation: "Les gouttelettes et les coulures autour du purgeur signalent une perte d’eau à contrôler. Dans cette situation, elle s’accompagne d’une pression insuffisante ou instable ; la mesure de pression confirme le diagnostic.",
     treatment: "Quelle intervention stabilise ce réseau ?",
     choices: ["Contrôler le purgeur, puis installer un maintien de pression", "Installer un adoucisseur", "Ajouter seulement un filtre magnétique"],
     answer: "Contrôler le purgeur, puis installer un maintien de pression",
@@ -39,19 +40,19 @@ const inquiries: Record<string, { explanation: string; treatment: string; choice
     treatment: "Que faut-il faire, et dans quel ordre ?",
     choices: ["Poser un adoucisseur sans nettoyer", "Détartrer, puis adoucir l’eau en amont", "Installer un groupe de maintien de pression"],
     answer: "Détartrer, puis adoucir l’eau en amont",
-    hint: "L’adoucisseur limite les nouveaux dépôts, mais ne retire pas le tartre déjà formé.",
+    hint: "Le GMP s’installe sur un réseau de chauffage pour maintenir la pression : il ne retire pas le tartre. Essayez encore.",
     treatmentWhy: "Le détartrage enlève le calcaire déjà présent. L’adoucisseur traite ensuite l’eau en amont du préparateur ECS pour limiter la formation de nouveaux dépôts.",
   },
   conditionnement: {
     explanation: "Les piqûres et les traces de rouille montrent que le métal est attaqué. La manchette témoin rend cette corrosion observable et permet de vérifier l’efficacité du traitement d’eau.",
     treatment: "Quelle protection agit sur les parois métalliques ?",
-    choices: ["Un adoucisseur seul", "Un groupe de maintien de pression", "Un traitement filmogène suivi et dosé"],
+    choices: ["Un panneau solaire", "Un GMP", "Un traitement filmogène suivi et dosé"],
     answer: "Un traitement filmogène suivi et dosé",
     hint: "Cherchez une protection qui agit directement sur les surfaces métalliques.",
-    treatmentWhy: "Le traitement filmogène forme une barrière protectrice sur le métal. Le poste de dosage assure son injection ; le suivi de l’eau et des manchettes permet d’ajuster la protection.",
+    treatmentWhy: "Le traitement filmogène forme une barrière protectrice sur le métal. Le poste de dosage assure son injection ; le suivi analytique et des manchettes permet d’ajuster la protection et de pérenniser les installations.",
   },
   "glycol-caramelise": {
-    explanation: "Le fluide noir, opaque et visqueux est un glycol solaire dégradé. Le rejet à la soupape et le voyant rouge signalent une station à contrôler et à remettre en état.",
+    explanation: "Le fluide noir, opaque et visqueux correspond à du glycol de qualité dégradée. Le rejet à la soupape et le voyant rouge signalent une station à contrôler et à remettre en état.",
     treatment: "Comment remettre cette boucle solaire en état ?",
     choices: ["Ajouter de l’eau sans nettoyer", "Nettoyer le circuit, puis renouveler le glycol", "Installer un adoucisseur"],
     answer: "Nettoyer le circuit, puis renouveler le glycol",
@@ -59,7 +60,7 @@ const inquiries: Record<string, { explanation: string; treatment: string; choice
     treatmentWhy: "Le dégraissage et le désembouage éliminent les résidus. Le glycol est renouvelé, la soupape est contrôlée et la circulation vérifiée avant la remise en service.",
   },
   "pac-hybridation": {
-    explanation: "Le voyant rouge indique une PAC en défaut. Il ne suffit pas à en connaître la cause : dans cette enquête, le contrôle hydraulique révèle un échangeur emboué et un débit dégradé.",
+    explanation: "Le voyant rouge indique une PAC en défaut. Il ne suffit pas à en connaître la cause : dans cette situation, le contrôle hydraulique révèle un échangeur emboué et un débit dégradé.",
     treatment: "Le contrôle révèle un échangeur emboué. Que faire ?",
     choices: ["Augmenter uniquement la température", "Changer le glycol solaire", "Désembouer le circuit PAC, puis prévenir par dégazage"],
     answer: "Désembouer le circuit PAC, puis prévenir par dégazage",
@@ -67,7 +68,7 @@ const inquiries: Record<string, { explanation: string; treatment: string; choice
     treatmentWhy: "Le désembouage restaure le débit et le transfert de chaleur. Une centrale de dégazage adaptée limite ensuite l’air et l’oxygène dans le circuit.",
   },
   "radiateur-emboue": {
-    explanation: "La vue thermique révèle une partie basse froide alors que le haut chauffe. Dans ce scénario, les dépôts de boues limitent la circulation dans le radiateur.",
+    explanation: "La vue thermique révèle une partie basse froide alors que le haut chauffe. Dans cette situation, les dépôts de boues limitent la circulation dans le radiateur.",
     treatment: "Comment retrouver une chaleur homogène ?",
     choices: ["Monter seulement le thermostat", "Désembouer, puis protéger le réseau", "Remplacer le vitrage"],
     answer: "Désembouer, puis protéger le réseau",
@@ -75,7 +76,7 @@ const inquiries: Record<string, { explanation: string; treatment: string; choice
     treatmentWhy: "Le désembouage évacue les boues présentes. La filtration en chaufferie et le suivi de l’eau contribuent ensuite à préserver la circulation et le confort.",
   },
   "douche-entartrage": {
-    explanation: "Les traces blanches sur la paroi sont des dépôts de calcaire laissés par une eau dure. Les équipements ECS peuvent aussi s’entartrer.",
+    explanation: "Les traces sur la paroi sont des dépôts de calcaire laissés par une eau dure. Les équipements ECS, production et robinetterie, peuvent aussi s’entartrer.",
     treatment: "Comment traiter le dépôt et limiter son retour ?",
     choices: ["Augmenter la pression", "Détartrer, puis adoucir l’eau en amont", "Purger le radiateur"],
     answer: "Détartrer, puis adoucir l’eau en amont",
@@ -83,7 +84,7 @@ const inquiries: Record<string, { explanation: string; treatment: string; choice
     treatmentWhy: "Le détartrage élimine les dépôts déjà formés. L’adoucisseur agit ensuite en amont pour limiter leur réapparition et protéger les équipements ECS.",
   },
   "lavabo-legionelle": {
-    explanation: "Une eau qui reste froide malgré la commande chaude signale un défaut à vérifier sur la production ou la distribution ECS. Une température insuffisante favorise le risque bactérien ; elle ne prouve pas, à elle seule, une contamination.",
+    explanation: "Une eau qui reste froide malgré la commande chaude signale un défaut à vérifier sur la production ou la distribution ECS. Il faut faire contrôler les équipements et réaliser une analyse légionnelle. Une température insuffisante favorise le risque bactérien ; elle ne prouve pas, à elle seule, une contamination.",
     treatment: "Le contrôle confirme une contamination. Que faire ?",
     choices: ["Installer uniquement un filtre magnétique", "Désinfecter puis corriger et suivre la production ECS", "Augmenter la pression"],
     answer: "Désinfecter puis corriger et suivre la production ECS",
@@ -91,12 +92,12 @@ const inquiries: Record<string, { explanation: string; treatment: string; choice
     treatmentWhy: "Le kit de chloration PROBIO permet une désinfection pilotée. La cause de la température insuffisante doit être corrigée et la qualité d’eau suivie : le dosage ne remplace pas la remise en état de la production ECS.",
   },
   "desequilibre-colonnes": {
-    explanation: "Une branche est à 10 L/h avec une vanne réglée à 0,1 ; les logements voisins reçoivent environ 350 L/h. La répartition des débits est déséquilibrée.",
+    explanation: "Le réseau du Logement 3 est à 10 L/h avec une vanne réglée à 0,1 ; les logements voisins reçoivent environ 350 L/h. La répartition des débits est déséquilibrée.",
     treatment: "Quelle intervention rétablit une bonne répartition ?",
-    choices: ["Ouvrir toutes les vannes au maximum", "Mesurer et équilibrer chaque logement et chaque colonne", "Ajouter un adoucisseur"],
-    answer: "Mesurer et équilibrer chaque logement et chaque colonne",
+    choices: ["Ouvrir toutes les vannes au maximum", "Équilibrer chaque logement et chaque colonne", "Ajouter un adoucisseur"],
+    answer: "Équilibrer chaque logement et chaque colonne",
     hint: "Chaque branche doit recevoir son débit calculé, pas nécessairement le débit maximal.",
-    treatmentWhy: "La mallette d’équilibrage mesure les débits. Le technicien règle les vannes logement par logement et colonne par colonne, puis vérifie les valeurs obtenues.",
+    treatmentWhy: "Réaliser une étude d’équilibrage pour assurer les débits nécessaires dans chacun des logements. Le technicien mesure puis effectue les actions correctives sur les colonnes et les logements.",
   },
 };
 
@@ -131,7 +132,7 @@ function Evidence({ scenario, sceneImage, corrected = false }: { scenario: Boile
       <image href={sceneImage} width={1672} height={941} />
 
     </svg> : <img src={scenario.detailImage} alt={scenario.id === "conditionnement" ? "Intérieur d’une manchette témoin avec rouille et piqûres de corrosion" : scenario.id === "entartrage" ? "Coupe d’une canalisation avec une couche de dépôt minéral" : "Barreaux magnétiques sortis d’un pot à boues, couverts de dépôt noir"} />}
-    {scenario.id === "lavabo-legionelle" && <div className="boiler-measurement">{corrected ? <CheckCircle2 size={22} /> : <Snowflake size={22} />}<div><small>{corrected ? "Production et distribution vérifiées" : "Commande sur chaud · observation illustrée"}</small><strong>{corrected ? "ECS rétablie · suivi à maintenir" : "L’eau reste froide"}</strong></div></div>}
+    {scenario.id === "lavabo-legionelle" && corrected && <div className="boiler-measurement"><CheckCircle2 size={22} /><div><small>Production et distribution vérifiées</small><strong>ECS rétablie · suivi à maintenir</strong></div></div>}
     {radiator && <div className="boiler-measurement"><div><small>Vue thermique pédagogique</small><strong>{corrected ? "Chaleur homogène après intervention" : "Haut chaud · bas froid"}</strong></div></div>}
   </div>;
 }
@@ -153,7 +154,6 @@ function SolutionMedia({ scenario, explanation = false, media }: { scenario: Boi
     <img src={poster} alt="" aria-hidden="true" />
     <video ref={videoRef} src={source} poster={poster} autoPlay={!reducedMotion} muted loop playsInline preload="auto" style={{ opacity: ready ? 1 : 0 }} onError={() => setFailed(true)} onPlaying={() => { setReady(true); setPlaying(true); }} onPause={() => setPlaying(false)} onCanPlay={(event) => { if (!reducedMotion && playing) event.currentTarget.play().catch(() => setPlaying(false)); }} aria-label={`${explanation ? "Fonctionnement" : "Présentation de l’équipement"} : ${label}`} />
     <button className="boiler-animation-control" type="button" aria-label={playing ? "Mettre l’animation en pause" : "Lire l’animation"} onClick={() => { const video = videoRef.current; if (!video) return; if (playing) video.pause(); else video.play().catch(() => setPlaying(false)); }}>{playing ? <Pause size={15} /> : <Play size={15} />}{playing ? "Pause" : "Lire"}</button>
-    <button className="boiler-animation-control boiler-animation-replay" type="button" aria-label="Rejouer l’animation" onClick={() => { const video = videoRef.current; if (!video) return; video.currentTime = 0; video.play().catch(() => setPlaying(false)); }}><RotateCcw size={15} />Rejouer</button>
   </div>;
 }
 
@@ -217,8 +217,8 @@ export function BoilerRoomGame({ solved, onSolved, onBack, zone = "chaufferie", 
     const reveal = window.setTimeout(() => setRevealAfter(true), reducedMotion ? 0 : 1000);
     const timer = window.setTimeout(() => {
       setInstalling(false);
-      if (direct) { setActive(null); setApproaching(false); setExplanation(false); }
-    }, reducedMotion ? 0 : direct ? 3400 : 1150);
+      setActive(null); setApproaching(false); setExplanation(false);
+    }, reducedMotion ? 0 : 5500);
     return () => { window.clearTimeout(reveal); window.clearTimeout(timer); };
   }, [installing, reducedMotion, direct]);
 
@@ -231,7 +231,7 @@ export function BoilerRoomGame({ solved, onSolved, onBack, zone = "chaufferie", 
   const checkAnswer = () => {
     if (!active || !inquiry || !choice) return;
     const correct = phase === "question" ? active.correctAnswer : inquiry.answer;
-    if (choice === correct) next(phase === "question" ? "feedback" : "treatmentFeedback");
+    if (choice === correct) next(phase === "question" ? "feedback" : active.id === "lavabo-legionelle" ? "action" : "treatmentFeedback");
     else { setWrong((items) => [...items, choice]); setChoice(null); setShowHint(true); }
   };
   const applyAction = () => {
@@ -246,6 +246,7 @@ export function BoilerRoomGame({ solved, onSolved, onBack, zone = "chaufferie", 
   const actionMedia = phase === "action" ? action?.media : undefined;
   const automaticExplanation = zone === "chaufferie" && (active?.id === "corrosion-boues" || active?.id === "conditionnement") && (phase === "treatmentFeedback" || phase === "action");
   const visualExplanation = explanation || automaticExplanation;
+  const processKind: ProcessKind | null = phase === "action" && step === 0 && visualExplanation ? active?.id === "corrosion-boues" || active?.id === "radiateur-emboue" ? "flush" : active?.id === "entartrage" || active?.id === "douche-entartrage" ? "descale" : active?.id === "lavabo-legionelle" ? "probio" : null : null;
   // The solar solution must show the operational station, not repeat its leaking diagnostic image.
   const solarSolutionPreview = active?.id === "glycol-caramelise" && (phase === "treatmentFeedback" || phase === "action");
   const learningVisual = phase === "feedback" ? active?.diagnosticImage : undefined;
@@ -284,6 +285,7 @@ export function BoilerRoomGame({ solved, onSolved, onBack, zone = "chaufferie", 
       <img className="boiler-stage-image" src={sceneAsset.before} alt="" fetchPriority="high" />
       {scenarios.filter((item) => (solved.has(item.id) || (solarSolutionPreview && active?.id === item.id)) && !(direct && installing && !revealAfter && active?.id === item.id)).flatMap((scenario) => regions[scenario.id].patches.map((patch, index) => <motion.img key={`${scenario.id}-${index}`} className="boiler-stage-image boiler-installed-layer" data-correction={scenario.id} src={zone === "chaufferie" ? scenario.afterSceneImage : sceneAsset.after} alt="" style={{ clipPath: patch }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: reducedMotion ? 0 : 1.1, ease }} />))}
       {linkedEcs && linkedEcs.patches.map((patch, i) => <motion.img key={`linked-ecs-${i}`} className="boiler-stage-image boiler-installed-layer" data-correction="logement-ecs" src={linkedEcs.after} alt="" style={{ clipPath: patch }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: reducedMotion ? 0 : .7 }} />)}
+      {zone === "chaufferie" && solved.has("corrosion-boues") && !(installing && !revealAfter && active?.id === "corrosion-boues") && <span className="boiler-eco-label" aria-hidden="true">ECO²L</span>}
       {zone === "gaines" && <svg className="boiler-stage-observation" viewBox="0 0 1672 941" aria-label="Mesures par logement"><GainesReadings corrected={solved.has("desequilibre-colonnes") && !(installing && !revealAfter)} /></svg>}
       {zone === "logements" && !revealIntervention && solved.has("lavabo-legionelle") && <svg className="boiler-stage-observation" viewBox="0 0 1672 941" aria-hidden="true"><SinkObservation corrected /></svg>}
       <AnimatePresence>{revealIntervention && <motion.div key={active!.id} className="boiler-intervention-layers" data-intervention-location={revealIntervention.location} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reducedMotion ? 0 : .65, ease }}>
@@ -300,20 +302,20 @@ export function BoilerRoomGame({ solved, onSolved, onBack, zone = "chaufferie", 
       <div className="boiler-room-title"><span>AQUAPROX</span><strong>{roomLabel}</strong></div>
       <div className="boiler-score" aria-live="polite"><CheckCircle2 size={19} /><strong>{count} / {scenarios.length}</strong><span>risques traités</span></div>
     </header>
-    {!active && solved.has("lavabo-legionelle") && onNavigateZone && (zone === "logements" || zone === "chaufferie") && <button className="boiler-zone-link" onClick={() => onNavigateZone(zone === "logements" ? "chaufferie" : "logements")}><span>{zone === "logements" ? "Voir le kit PROBIO en chaufferie" : "Kit PROBIO ajouté pour le logement · Voir le résultat au robinet"}</span><ArrowRight size={18} /></button>}
+    {!active && solved.has("lavabo-legionelle") && onNavigateZone && (zone === "logements" || zone === "chaufferie") && <button className="boiler-zone-link" onClick={() => onNavigateZone(zone === "logements" ? "chaufferie" : "logements")}><img src={zone === "logements" ? BOILER_ROOM_SCENE.before : LOGEMENT_SCENE.after} alt="" /><span>{zone === "logements" ? "Voir le kit PROBIO en chaufferie" : "Kit PROBIO ajouté pour le logement · Voir le résultat au robinet"}</span><ArrowRight size={18} /></button>}
     {!active && count > 0 && <ZoneLeadPrompt zone={zone} />}
     {!active && <>
       <div className="boiler-stage boiler-hotspots">
         {(!direct || zone === "logements") && <svg className="boiler-hotspot-leaders" aria-hidden="true">{scenarios.map((scenario) => { const point = regions[scenario.id], marker = hotspot(scenario); return <g key={scenario.id} data-hotspot-target={scenario.id}><line x1={`${point.x}%`} y1={`${point.y}%`} x2={`${marker.x}%`} y2={`${marker.y}%`} /><circle cx={`${point.x}%`} cy={`${point.y}%`} r="4" /></g>; })}</svg>}
-        {scenarios.map((scenario) => <button key={scenario.id} type="button" data-hotspot={scenario.id} className={`boiler-plus ${solved.has(scenario.id) ? "is-solved" : ""}`} style={{ left: `${hotspot(scenario).x}%`, top: `${hotspot(scenario).y}%` }} onClick={() => open(scenario)} aria-label={solved.has(scenario.id) ? `Revoir la correction ${scenario.index}` : `Explorer le point ${scenario.index}`}><span /><Plus size={27} /></button>)}
+        {scenarios.map((scenario) => <button key={scenario.id} type="button" data-hotspot={scenario.id} className={`boiler-plus ${solved.has(scenario.id) ? "is-solved" : ""}`} style={{ left: `${hotspot(scenario).x}%`, top: `${hotspot(scenario).y}%` }} onClick={() => open(scenario)} aria-label={solved.has(scenario.id) ? `Revoir la correction ${scenario.index}` : `Explorer le point ${scenario.index}`}><span />{solved.has(scenario.id) ? <Check size={27} /> : <Plus size={27} />}</button>)}
       </div>
-      <div className="boiler-mission"><span>{count === scenarios.length ? "Mission accomplie" : "À vous d’enquêter"}</span><h1>{count === scenarios.length ? completionTitle : direct ? "Identifiez le risque, appliquez la solution." : "Que se cache-t-il dans cette installation ?"}</h1><p>{count === scenarios.length ? direct ? "Touchez un + pour revoir le problème et sa correction." : "Touchez un + pour revoir le problème et sa correction." : direct ? "Touchez un +, trouvez la cause et découvrez l’équipement adapté." : "Touchez un +, observez l’indice et trouvez la cause."}</p></div>
+      <div className="boiler-mission"><span>{count === scenarios.length ? "Mission accomplie" : "À vous d’enquêter"}</span><h1>{count === scenarios.length ? completionTitle : direct ? "Identifiez le risque, appliquez la solution." : "Que se cache-t-il dans cette installation ?"}</h1><p>{count === scenarios.length ? "Touchez une coche pour revoir le problème et sa correction." : direct ? "Touchez un +, trouvez la cause et découvrez l’équipement adapté." : "Touchez un +, observez l’indice et trouvez la cause."}</p></div>
     </>}
     {direct && installing && active && <motion.div className="boiler-reveal-status" style={{ x: "-50%" }} role="status" aria-live="polite" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}><span>{revealIntervention?.location ?? roomLabel} · {revealAfter ? "Après intervention" : "Avant intervention"}</span><strong>{revealAfter ? active.equipment : active.diagnosis}</strong><p>{revealAfter ? active.benefit : "Observez la zone : la solution va apparaître."}</p><button type="button" onClick={() => setInstalling(false)}>Voir le résultat<ArrowRight size={16} /></button></motion.div>}
     <AnimatePresence mode="wait">{active && inquiry && !approaching && !comparisonOpen && !(direct && installing) && <motion.div key={active.id} className={`boiler-investigation ${phase === "installed" ? "is-installed" : ""}`} role="dialog" aria-modal="true" aria-labelledby="boiler-question-title" initial={{ opacity: 0, y: reducedMotion ? 0 : 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 8 }} transition={{ duration: .3, ease }}>
       <button className="boiler-close" type="button" onClick={closeInvestigation} aria-label={`Fermer et revenir ${returnLabel}`}><X size={23} /></button>
       <div className="boiler-visual">
-        <AnimatePresence initial={false}><motion.div key={`${roomResult ? "room-result" : learningVisual ? "diagnostic" : showingProduct ? "product" : "evidence"}-${phase === "action" ? step : ""}`} className="boiler-visual-content" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reducedMotion ? 0 : .4 }}>{roomResult ? <Evidence scenario={active} sceneImage={sceneAsset.after} corrected /> : learningVisual ? <><img className="boiler-product-image" src={learningVisual} alt="Coupe pédagogique d’un mitigeur et des canalisations : illustration du risque bactérien" /><div className="boiler-diagnostic-note">Illustration du risque · contrôle nécessaire</div></> : showingProduct ? active.id === "glycol-caramelise" ? <Evidence scenario={active} sceneImage={sceneAsset.after} corrected /> : <SolutionMedia key={`${active.id}-${step}-${explanation}`} scenario={active} media={actionMedia} explanation={direct ? visualExplanation : true} /> : <Evidence scenario={active} sceneImage={sceneAsset.before} />}</motion.div></AnimatePresence>
+        <AnimatePresence initial={false}><motion.div key={`${roomResult ? "room-result" : learningVisual ? "diagnostic" : showingProduct ? "product" : "evidence"}-${phase === "action" ? step : ""}`} className="boiler-visual-content" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reducedMotion ? 0 : .4 }}>{processKind ? <ProcessExplainer kind={processKind} /> : active.id === "desequilibre-colonnes" && ((phase === "action" && step === 1) || phase === "installed") ? <Evidence scenario={active} sceneImage={sceneAsset.after} corrected /> : active.id === "lavabo-legionelle" && phase === "treatment" ? <img className="boiler-product-image" src="/assets/tradeshow/zones/sink-diagnostic-dry-v4.png" alt="Lavabo sans écoulement, repère du risque bactérien à contrôler" /> : roomResult ? <Evidence scenario={active} sceneImage={sceneAsset.after} corrected /> : learningVisual ? <><img className="boiler-product-image" src={learningVisual} alt="Analyse d’un échantillon d’eau chaude sanitaire en laboratoire" /><div className="boiler-diagnostic-note">Contrôle nécessaire avant désinfection</div></> : showingProduct ? active.id === "glycol-caramelise" ? <Evidence scenario={active} sceneImage={sceneAsset.after} corrected /> : <SolutionMedia key={`${active.id}-${step}-${explanation}`} scenario={active} media={actionMedia} explanation={direct ? visualExplanation : true} /> : <Evidence scenario={active} sceneImage={sceneAsset.before} />}</motion.div></AnimatePresence>
         <div className="boiler-visual-caption"><small>{roomResult ? "Résultat dans le logement" : direct && showingProduct ? visualExplanation ? "Fonctionnement · animation pédagogique" : actionMedia?.location ?? active.equipmentLocation ?? (phase === "installed" ? "Solution installée" : "Équipement proposé") : solarSolutionPreview ? "Résultat de l’intervention" : phase === "installed" ? "Solution AQUAPROX" : phase === "action" ? `Action ${step + 1} / ${active.correctionSteps.length}` : `Point d’observation ${active.index}`}</small><strong>{roomResult ? ({"radiateur-emboue": "Radiateur · chaleur homogène", "douche-entartrage": "Paroi de douche nettoyée", "lavabo-legionelle": "Production et distribution ECS rétablies"}[active.id] ?? active.equipment) : direct && showingProduct ? actionMedia?.label ?? active.equipmentMediaLabel ?? active.equipment : active.id === "glycol-caramelise" && showingProduct ? "Station opérationnelle · aucun rejet" : phase === "installed" ? active.equipment : phase === "action" ? action?.title : "Observez les détails"}</strong></div>
       </div>
       <div className="boiler-panel">
@@ -323,10 +325,10 @@ export function BoilerRoomGame({ solved, onSolved, onBack, zone = "chaufferie", 
             <span className="boiler-eyebrow">Question {phase === "question" ? "1" : "2"} / 2</span>
             <h2 id="boiler-question-title">{phase === "question" ? active.question : inquiry.treatment}</h2>
             <p>{phase === "question" ? active.prompt : "Choisissez l’intervention la plus adaptée au problème observé."}</p>
-            {active.id === "lavabo-legionelle" && phase === "treatment" && <div className="boiler-control-result"><CheckCircle2 size={17} /><span>Dans cette enquête, le contrôle a confirmé la contamination du réseau ECS.</span></div>}
+            {active.id === "lavabo-legionelle" && phase === "treatment" && <div className="boiler-control-result"><CheckCircle2 size={17} /><span>Faire contrôler les équipements et réaliser une analyse légionnelle : dans cette enquête, le contrôle confirme une contamination du réseau ECS.</span></div>}
             <div className="boiler-answers" role="radiogroup" aria-label="Réponses possibles">{answers.map((answer, index) => <button key={answer} type="button" role="radio" aria-checked={choice === answer} disabled={wrong.includes(answer)} className={`${choice === answer ? "is-selected" : ""} ${wrong.includes(answer) ? "is-eliminated" : ""}`} onClick={() => { setChoice(answer); setShowHint(false); }}><span>{String.fromCharCode(65 + index)}</span><strong>{answer}</strong><i /></button>)}</div>
             {showHint && <div className="boiler-hint" role="status"><Lightbulb size={20} /><div><strong>Presque ! Regardez encore.</strong><p>{phase === "question" ? wrong.length > 1 ? active.assistedHint : active.retryMessage : inquiry.hint}</p></div></div>}
-            <button className="boiler-primary" type="button" disabled={!choice} onClick={checkAnswer}>Vérifier ma réponse<ArrowRight size={20} /></button>
+            <div className="boiler-quiz-actions"><button className="boiler-how" type="button" onClick={() => phase === "treatment" ? next("feedback") : closeInvestigation()}><ArrowLeft size={16} />Précédent</button><button className="boiler-primary" type="button" disabled={!choice} onClick={checkAnswer}>Vérifier ma réponse<ArrowRight size={20} /></button></div>
           </>}
           {feedback && <>
             <span className="boiler-correct" role="status"><CheckCircle2 size={21} /> Bonne réponse !</span>
@@ -334,25 +336,24 @@ export function BoilerRoomGame({ solved, onSolved, onBack, zone = "chaufferie", 
             <div className="boiler-explanation"><small>Pourquoi ?</small><p>{phase === "feedback" ? inquiry.explanation : inquiry.treatmentWhy}</p></div>
             <div className="boiler-outcome"><small>{phase === "feedback" ? "Ce que cela provoque" : "Ce que vous améliorez"}</small><strong>{phase === "feedback" ? active.consequences.slice(0, 2).join(" · ") : active.benefit}</strong></div>
             {direct && !automaticExplanation && active.motionVideo && phase === "treatmentFeedback" && <button className="boiler-how boiler-feedback-how" type="button" aria-pressed={explanation} onClick={() => setExplanation(!explanation)}><Play size={16} />{explanation ? "Revenir à l’équipement" : "Voir comment ça fonctionne"}</button>}
-            <button className="boiler-primary" type="button" onClick={() => next(phase === "feedback" ? "treatment" : "action")}>{phase === "feedback" ? "Comment corriger ce problème ?" : "Passer à l’intervention"}<ArrowRight size={20} /></button>
+            <div className="boiler-quiz-actions"><button className="boiler-how" type="button" onClick={() => next(phase === "feedback" ? "question" : "treatment")}><ArrowLeft size={16} />Précédent</button><button className="boiler-primary" type="button" onClick={() => next(phase === "feedback" ? "treatment" : "action")}>{phase === "feedback" ? "Comment corriger ce problème ?" : "Passer à l’intervention"}<ArrowRight size={20} /></button></div>
           </>}
           {phase === "action" && action && <>
             <span className="boiler-eyebrow">{direct ? active.correctionSteps.length > 1 ? `Action ${step + 1} / ${active.correctionSteps.length} · ${action.title}` : "Une action pour protéger le réseau" : `${action.phase === "curative" ? "Traiter le défaut existant" : "Protéger durablement"} · ${step + 1} / ${active.correctionSteps.length}`}</span>
             <h2 id="boiler-question-title">{zone === "logements" ? action.title : direct ? active.equipment : action.title}</h2>
             {direct && <div className="boiler-direct-diagnosis"><small>Diagnostic confirmé</small><strong>{active.diagnosis}</strong></div>}
-            {direct && active.correctionSteps.length > 1 && <ol className="boiler-treatment-sequence" aria-label="Les deux interventions nécessaires">{active.correctionSteps.map((item, index) => <li key={item.phase} className={index < step ? "is-done" : index === step ? "is-current" : ""} aria-current={index === step ? "step" : undefined}><span>{index < step ? <Check size={14} /> : index + 1}</span><div><strong>{item.title}</strong><small>{index < step ? "Réalisé" : index === step ? "À appliquer" : "Ensuite"}</small></div></li>)}</ol>}
+            {direct && active.correctionSteps.length > 1 && <ol className="boiler-treatment-sequence" aria-label="Les deux interventions nécessaires">{active.correctionSteps.map((item, index) => <li key={item.phase} className={index < step ? "is-done" : index === step ? "is-current" : ""} aria-current={index === step ? "step" : undefined}><span>{index < step ? <Check size={14} /> : index + 1}</span><div><strong>{item.title}</strong></div></li>)}</ol>}
             <p>{action.description}</p>
-            {direct && !automaticExplanation && active.motionVideo && <button className="boiler-how" type="button" aria-pressed={explanation} onClick={() => { setExplanation(!explanation); setComparisonOpen(false); }}><Play size={16} />{explanation ? returnVisualLabel : "Voir comment ça fonctionne"}</button>}
+            {direct && !automaticExplanation && active.motionVideo && !(step > 0 && (active.id === "lavabo-legionelle" || active.id === "douche-entartrage")) && <button className="boiler-how" type="button" aria-pressed={explanation} onClick={() => { setExplanation(!explanation); setComparisonOpen(false); }}><Play size={16} />{explanation ? returnVisualLabel : "Voir comment ça fonctionne"}</button>}
             <div className="boiler-outcome"><small>{direct ? "Le bénéfice" : action.phase === "curative" ? "D’abord" : "Ensuite"}</small><strong>{direct ? active.benefit : action.phase === "curative" ? active.curativeAction : active.preventiveAction}</strong></div>
-            <button className="boiler-primary" type="button" onClick={applyAction}>{action.actionLabel}<ArrowRight size={20} /></button>
+            <div className="boiler-quiz-actions"><button className="boiler-how" type="button" onClick={() => { if (step > 0) setStep(step - 1); else next("treatmentFeedback"); }}><ArrowLeft size={16} />Précédent</button><button className="boiler-primary" type="button" onClick={applyAction}>{action.actionLabel}<ArrowRight size={20} /></button></div>
           </>}
           {phase === "installed" && <>
             <span className="boiler-correct" role="status"><CheckCircle2 size={21} />{installing ? "Installation de la solution…" : "Correction réalisée"}</span>
             <h2 id="boiler-question-title">{active.equipment}</h2>
             <p>{active.solution}</p>
             <div className="boiler-outcome"><small>Le bénéfice pour votre installation</small><strong>{active.benefit}</strong></div>
-            {direct && <div className="boiler-result-actions">{zone === "logements" && <button className="boiler-how" type="button" aria-pressed={!resultPreview} onClick={() => { setExplanation(false); setResultPreview(!resultPreview); }}>{resultPreview ? "Voir l’équipement" : "Voir le résultat"}</button>}{active.motionVideo && <button className="boiler-how" type="button" aria-pressed={explanation} onClick={() => setExplanation(!explanation)}><Play size={16} />{explanation ? returnVisualLabel : "Voir comment ça fonctionne"}</button>}<button className="boiler-how" type="button" onClick={() => { setRevealAfter(false); setExplanation(false); setInstalling(true); }}>Rejouer l’apparition dans la scène</button></div>}
-            <button className="boiler-compare-scene" type="button" onClick={() => { setExplanation(false); setComparisonOpen(true); }}>Comparer la scène globale avant / après<ArrowRight size={18} /></button>
+            {direct && <div className="boiler-result-actions">{zone === "logements" && <button className="boiler-how" type="button" aria-pressed={!resultPreview} onClick={() => { setExplanation(false); setResultPreview(!resultPreview); }}>{resultPreview ? "Voir l’équipement" : "Voir le résultat"}</button>}{active.motionVideo && <button className="boiler-how" type="button" aria-pressed={explanation} onClick={() => setExplanation(!explanation)}><Play size={16} />{explanation ? returnVisualLabel : "Voir comment ça fonctionne"}</button>}</div>}
             <LeadCapture zone={zone} onContinue={closeInvestigation} />
           </>}
         </motion.div></AnimatePresence>

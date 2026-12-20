@@ -1,7 +1,7 @@
 export const LOGEMENT_SCENE = {
   transitionVideo: "/assets/tradeshow/motion/building-to-logement-matched-3s.mp4",
-  before: "/assets/tradeshow/zones/logement-diagnostic-before-v2.png",
-  after: "/assets/tradeshow/zones/logement-diagnostic-after-v2.png",
+  before: "/assets/tradeshow/zones/logement-before-inox-v3.png",
+  after: "/assets/tradeshow/zones/logement-after-inox-v3.png",
   width: 1672, height: 941,
 } as const;
 export const LOGEMENT_REGIONS = {
@@ -11,8 +11,8 @@ export const LOGEMENT_REGIONS = {
 };
 export const GAINES_SCENE = {
   transitionVideo: "/assets/tradeshow/motion/building-to-gaines-matched-3s.mp4",
-  before: "/assets/tradeshow/zones/gaines-before-v3.png",
-  after: "/assets/tradeshow/zones/gaines-after-v3.png",
+  before: "/assets/tradeshow/zones/gaines-hydraulic-refined-v5.png",
+  after: "/assets/tradeshow/zones/gaines-hydraulic-refined-v5.png",
   width: 1672, height: 941,
 } as const;
 export const GAINES_REGIONS = {
