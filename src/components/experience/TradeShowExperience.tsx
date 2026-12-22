@@ -11,7 +11,7 @@ import { BOILER_ROOM_SCENE } from "@/data/boilerRoomScene";
 import { ROOF_SCENE } from "@/data/roofScene";
 import { LeadProjectButton } from "@/components/contact/LeadCapture";
 
-type Scene = "building" | "buildingFocus" | "buildingZoom" | "entry" | "room" | "question" | "diagnosis" | "correction" | "reveal" | "complete" | "journeyEnd";
+type Scene = "intro" | "building" | "buildingFocus" | "buildingZoom" | "entry" | "room" | "question" | "diagnosis" | "correction" | "reveal" | "complete" | "journeyEnd";
 
 export const BUILDING_ZONES = [
   { id: "logements", label: "Logements", x: 48, y: 56 },
@@ -80,6 +80,15 @@ function InstalledEquipment({ scenario, active = false, onSelect }: { scenario: 
 
 function Brand() {
   return <div className="trade-brand" aria-label="AQUAPROX"><img src="/assets/brand/aquaprox-logo-official.png" alt="AQUAPROX" /></div>;
+}
+
+function IntroScene({ onStart }: { onStart: () => void }) {
+  return <motion.section className="trade-scene trade-intro" aria-label="Introduction à la mission AQUAPROX" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .5 }}>
+    <motion.img src="/assets/tradeshow/building-overview-v2.png" alt="Le bâtiment à explorer, de la toiture à la chaufferie" initial={{ scale: 1.08 }} animate={{ scale: 1 }} transition={{ duration: 7, ease }} />
+    <div className="trade-intro-shade" /><Brand />
+    <div className="trade-intro-content"><span>Mission AQUAPROX · 4 zones à explorer</span><h1>Dans ce bâtiment, les risques ne se voient pas toujours.</h1><p>Observez les indices, trouvez la cause et découvrez comment protéger les installations.</p><button type="button" onClick={onStart}>Commencer la mission <ArrowRight size={21} /></button></div>
+    <div className="trade-intro-index" aria-hidden="true"><i /><span>01 — Bâtiment</span><span>02 — Diagnostic</span><span>03 — Solutions</span></div>
+  </motion.section>;
 }
 
 function Progress({ count, total }: { count: number; total: number }) {
@@ -317,11 +326,12 @@ function CompleteScene({ scenario, count, total, zone, allSolved, onExplore, onB
 }
 
 export function TradeShowExperience() {
-  const [scene, setScene] = useState<Scene>("building");
+  const [scene, setScene] = useState<Scene>("intro");
   const [selectedZone, setSelectedZone] = useState<ZoneId>("chaufferie");
   const [activeId, setActiveId] = useState(boilerRoomScenarios[1].id);
   const [solved, setSolved] = useState<Set<string>>(new Set());
   const [prepared, setPrepared] = useState<Set<string>>(new Set());
+  const [journeyEndShown, setJourneyEndShown] = useState(false);
   const currentScenarios: BoilerRoomScenario[] = selectedZone === "chaufferie" ? boilerRoomScenarios : buildingZoneScenarios.filter((item) => item.zoneId === selectedZone);
   const active = currentScenarios.find((item) => item.id === activeId) ?? currentScenarios[0];
   const zoneSolved = new Set(currentScenarios.filter((item) => solved.has(item.id)).map((item) => item.id));
@@ -333,10 +343,10 @@ export function TradeShowExperience() {
   };
   const totalRisks = boilerRoomScenarios.length + buildingZoneScenarios.length;
   useEffect(() => {
-    if (solved.size !== totalRisks || scene !== "room") return;
-    const timer = window.setTimeout(() => setScene("journeyEnd"), 6200);
+    if (journeyEndShown || solved.size !== totalRisks || scene !== "room") return;
+    const timer = window.setTimeout(() => { setJourneyEndShown(true); setScene("journeyEnd"); }, 6200);
     return () => window.clearTimeout(timer);
-  }, [solved, scene, totalRisks]);
+  }, [solved, scene, totalRisks, journeyEndShown]);
   useEffect(() => {
     const scenarios = selectedZone === "chaufferie" ? boilerRoomScenarios : buildingZoneScenarios.filter((scenario) => scenario.zoneId === selectedZone);
     const before = selectedZone === "chaufferie" ? BOILER_ROOM_SCENE.before : scenarios[0]?.beforeSceneImage;
@@ -364,12 +374,13 @@ export function TradeShowExperience() {
     setScene("buildingFocus");
   };
   return <main className="trade-experience"><AnimatePresence mode="sync" initial={false}>
+    {scene === "intro" && <IntroScene key="intro" onStart={() => setScene("building")} />}
     {(scene === "building" || scene === "buildingFocus" || scene === "buildingZoom") && <BuildingScene key="building" scene={scene} selectedZone={selectedZone} completedByZone={completedByZone} onEnter={enterZone} onVideoComplete={() => setScene("room")} />}
     {scene === "entry" && <EntryScene key="entry" zone={selectedZone} image={currentScenarios[0].beforeSceneImage ?? BOILER_ROOM_BEFORE} />}
     {scene === "room" && <BoilerRoomGame key={`game-${selectedZone}`} zone={selectedZone} onNavigateZone={(zone) => { setSelectedZone(zone); setScene("room"); }} solved={solved} prepared={prepared} onPrepared={(id) => setPrepared((current) => new Set(current).add(id))} onSolved={(id) => setSolved((current) => new Set(current).add(id))} onBack={() => setScene("building")} />}
     {scene === "correction" && <CorrectionScene key={`correction-${active.id}`} scenario={active} onBack={() => setScene("diagnosis")} onComplete={completeCorrection} />}
     {scene === "reveal" && <RevealScene key={`reveal-${active.id}`} scenario={active} />}
     {scene === "complete" && <CompleteScene key={`complete-${active.id}`} scenario={active} count={zoneSolved.size} total={currentScenarios.length} zone={selectedZone} allSolved={zoneSolved.size === currentScenarios.length} onExplore={() => setScene("room")} onBack={() => setScene("building")} />}
-    {scene === "journeyEnd" && <motion.section className="trade-journey-end" key="journey-end" initial={{ opacity: 0 }} animate={{ opacity: 1 }}><div className="trade-journey-end-card"><span className="trade-end-badge"><CheckCircle2 size={42} /> Mission accomplie</span><h1>Vous avez protégé tout le bâtiment.</h1><p>{solved.size} risques traités dans les quatre zones. Vous avez relié chaque diagnostic à une intervention AQUAPROX.</p><LeadProjectButton zone="general" /><button type="button" className="trade-end-return" onClick={() => setScene("building")}>Revoir le bâtiment <ArrowRight size={18} /></button></div></motion.section>}
+    {scene === "journeyEnd" && <motion.section className="trade-journey-end" key="journey-end" initial={{ opacity: 0 }} animate={{ opacity: 1 }}><div className="trade-journey-end-card"><span className="trade-end-badge"><CheckCircle2 size={42} /> Mission accomplie</span><h1>Vous avez protégé tout le bâtiment.</h1><p className="trade-end-score" aria-label={`Score final : ${solved.size} risques traités sur ${totalRisks}`}>Score · <strong>{solved.size} / {totalRisks}</strong></p><p>Quatre zones explorées. Chaque risque identifié a été relié à une intervention AQUAPROX.</p><LeadProjectButton zone="general" /><button type="button" className="trade-end-return" onClick={() => setScene("building")}>Revoir le bâtiment <ArrowRight size={18} /></button></div></motion.section>}
   </AnimatePresence></main>;
 }

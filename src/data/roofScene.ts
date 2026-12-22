@@ -1,6 +1,6 @@
 export const ROOF_SCENE = {
   before: "/assets/tradeshow/zones/toiture-unified-before-v3.png",
-  after: "/assets/tradeshow/zones/toiture-operational-after-v4.png",
+  after: "/assets/tradeshow/zones/toiture-operational-after-v5.png",
   transitionVideo: "/assets/tradeshow/motion/building-to-toiture-matched-3s.mp4",
   width: 1672,
   height: 941,

@@ -9,7 +9,7 @@ Les corrections sont locales et indépendantes : la PAC corrigée n’efface pas
 ## Images actives
 
 - `public/assets/tradeshow/zones/toiture-unified-before-v3.png`
-- `public/assets/tradeshow/zones/toiture-operational-after-v4.png`
+- `public/assets/tradeshow/zones/toiture-operational-after-v5.png` — station opérationnelle : vanne de prélèvement fermée et bouchonnée ; aucun câble ou tube suspendu dans le bac.
 
 Images réalisées avec ImageGen intégré. Le résultat opérationnel s’affiche dès l’explication de la solution et pendant l’intervention, sans réafficher la fuite du diagnostic. Le bac reste vide et propre, la soupape ne rejette plus et le voyant est vert.
 

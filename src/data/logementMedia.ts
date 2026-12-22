@@ -9,8 +9,8 @@ export const LOGEMENT_MEDIA = {
       image: LOGEMENT_SCENE.before,
       label: "Désembouage du radiateur",
       location: "Logement · nettoyage du réseau de chauffage",
-      motionVideo: "",
-      motionPoster: "/assets/tradeshow/motion/explainers/radiator.jpg",
+      motionVideo: "/assets/tradeshow/motion/logement-higgsfield/r05-radiator-flushing-5s.mp4",
+      motionPoster: "/assets/tradeshow/equipment/technical/r05-radiator-flushing-higgsfield-start.png",
     },
     preventive: {
       kind: "equipment",

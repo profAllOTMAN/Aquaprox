@@ -27,7 +27,7 @@ export const buildingZoneScenarios: BuildingZoneScenario[] = [
     consequences: ["Confort réduit", "Consommation accrue", "Réseau déséquilibré"], equipment: "Désembouage puis filtration en chaufferie", mechanism: "Restauration de la circulation", benefit: "Une chaleur homogène et un meilleur confort",
     curativeAction: "Désembouer le réseau et le radiateur", preventiveAction: "Filtrer les particules ferreuses et suivre la qualité d’eau",
     solution: "Le désembouage retire les dépôts existants. La filtration magnétique et le conditionnement limitent ensuite leur retour dans le circuit de chauffage.",
-    equipmentImage: LOGEMENT_MEDIA["radiateur-emboue"].preventive.image, beforeSceneImage: LOGEMENT_BEFORE, afterSceneImage: LOGEMENT_AFTER, motionVideo: "/assets/tradeshow/motion/explainers/radiator.mp4", motionPoster: "/assets/tradeshow/motion/explainers/radiator.jpg", productVideo: "/assets/tradeshow/motion/magnetic-filter.mp4", equipmentLocation: "Filtration préventive · chaufferie", equipmentMediaLabel: "Filtre magnétique de protection", detailImage: "/assets/tradeshow/zones/radiator-thermal-before-inox-v4.png", resultImage: "/assets/tradeshow/zones/radiator-thermal-after-inox-v4.png", imagePosition: "center",
+    equipmentImage: LOGEMENT_MEDIA["radiateur-emboue"].preventive.image, beforeSceneImage: LOGEMENT_BEFORE, afterSceneImage: LOGEMENT_AFTER, motionVideo: "/assets/tradeshow/motion/logement-higgsfield/r05-radiator-flushing-5s.mp4", motionPoster: "/assets/tradeshow/equipment/technical/r05-radiator-flushing-higgsfield-start.png", productVideo: "/assets/tradeshow/motion/magnetic-filter.mp4", equipmentLocation: "Filtration préventive · chaufferie", equipmentMediaLabel: "Désembouage du radiateur", detailImage: "/assets/tradeshow/zones/radiator-thermal-before-inox-v4.png", resultImage: "/assets/tradeshow/zones/radiator-thermal-after-inox-v4.png", imagePosition: "center",
     proofLabel: "Signe visible", proofValue: "Bas froid en thermographie", processSteps: ["Observer", "Désembouer", "Protéger"], technicalFacts: ["Confort restauré", "Débit amélioré", "Filtration en chaufferie"],
     correctionSteps: [
       { phase: "curative", title: "Évacuer les boues accumulées", description: "La prestation de désembouage nettoie le réseau et évacue les dépôts ferreux et les boues accumulés dans les radiateurs.", image: LOGEMENT_MEDIA["radiateur-emboue"].curative.image, media: LOGEMENT_MEDIA["radiateur-emboue"].curative, actionLabel: "Lancer le désembouage" },
@@ -88,7 +88,7 @@ export const buildingZoneScenarios: BuildingZoneScenario[] = [
   {
     zoneId: "toiture", zoneLabel: "Toiture", roomTitle: "Production en toiture", instruction: "Inspectez la station solaire puis la pompe à chaleur.",
     id: "glycol-caramelise", index: "01", shortLabel: "Glycol dégradé", signalLabel: "Liquide noir à la soupape", x: ROOF_REGIONS["glycol-caramelise"].x, y: ROOF_REGIONS["glycol-caramelise"].y, solutionX: 67, solutionY: 58,
-    question: "Que révèle ce liquide noir et visqueux ?", prompt: "La centrale d’échange est en défaut et la soupape déborde dans le bac de récupération.",
+    question: "La centrale solaire est en défaut. Que révèle ce liquide noir et visqueux ?", prompt: "Observez la soupape et le bac de récupération.",
     answers: ["Glycol dégradé", "Eau de pluie", "Fonctionnement normal", "Excès de chlore"], correctAnswer: "Glycol dégradé",
     retryMessage: "Observez la couleur sombre et la viscosité du fluide rejeté par la soupape.", assistedHint: "Le fluide caloporteur solaire se dégrade lorsqu’il vieillit ou surchauffe.",
     diagnosis: "Glycol solaire dégradé", description: "Le fluide ancien et caramélisé circule mal, encrasse la station d’échange et réduit la production solaire thermique.",
@@ -104,7 +104,7 @@ export const buildingZoneScenarios: BuildingZoneScenario[] = [
   {
     zoneId: "toiture", zoneLabel: "Toiture", roomTitle: "Production en toiture", instruction: "Inspectez la station solaire puis la pompe à chaleur.",
     id: "pac-hybridation", index: "02", shortLabel: "PAC en défaut", signalLabel: "Alarme rouge sur la PAC", x: ROOF_REGIONS["pac-hybridation"].x, y: ROOF_REGIONS["pac-hybridation"].y, solutionX: 29, solutionY: 43,
-    question: "Que signale cet écran ?", prompt: "Observez le voyant et le symbole affiché sur la pompe à chaleur.",
+    question: "La pompe à chaleur affiche un voyant rouge. Que signale cet écran ?", prompt: "Observez le symbole d’alarme avant de choisir votre réponse.",
     answers: ["La PAC est en défaut", "La PAC fonctionne normalement", "Le glycol solaire est neuf", "L’eau est adoucie"], correctAnswer: "La PAC est en défaut",
     retryMessage: "Observez le triangle lumineux rouge : il signale une alarme sur l’équipement.", assistedHint: "Un écran d’alarme demande un contrôle de l’installation avant sa remise en service.",
     diagnosis: "Échangeur PAC emboué", description: "L’encrassement réduit le transfert thermique, provoque l’arrêt de la PAC et sollicite davantage la relève chaudière ou électrique.",

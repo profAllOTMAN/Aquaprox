@@ -13,7 +13,7 @@ export type GlobalSceneComparison = {
 export const LOGEMENT_INTERVENTIONS: Record<string, GlobalSceneComparison> = {
   "radiateur-emboue": {
     before: BOILER_ROOM_SCENE.before,
-    after: "/assets/tradeshow/scenes-v3/corrosion-boues-after.png",
+    after: "/assets/tradeshow/scenes-v3/corrosion-boues-eco2l-after-v2.png",
     patches: BOILER_ROOM_REGIONS["corrosion-boues"].patches,
     location: "Chaufferie commune · protection du chauffage",
     focus: { x: 76.5, y: 63 },
@@ -29,8 +29,8 @@ export const LOGEMENT_INTERVENTIONS: Record<string, GlobalSceneComparison> = {
   },
   "lavabo-legionelle": {
     before: BOILER_ROOM_SCENE.before,
-    after: "/assets/tradeshow/scenes-v3/chaufferie-probio-after-v2.png",
-    patches: ["inset(38% 64% 20% 20%)"],
+    after: "/assets/tradeshow/scenes-v3/chaufferie-probio-compact-v3.png",
+    patches: ["inset(48% 69% 23% 22%)"],
     location: "Local ECS commun · désinfection pilotée",
     focus: { x: 29, y: 60 },
     note: "Un kit PROBIO : un coffret, deux pompes d’injection, une chambre d’analyse et un bac produit.",

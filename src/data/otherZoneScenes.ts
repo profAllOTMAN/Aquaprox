@@ -11,10 +11,10 @@ export const LOGEMENT_REGIONS = {
 };
 export const GAINES_SCENE = {
   transitionVideo: "/assets/tradeshow/motion/building-to-gaines-matched-3s.mp4",
-  before: "/assets/tradeshow/zones/gaines-hydraulic-refined-v5.png",
-  after: "/assets/tradeshow/zones/gaines-hydraulic-refined-v5.png",
+  before: "/assets/tradeshow/zones/gaines-connected-v7.png",
+  after: "/assets/tradeshow/zones/gaines-connected-v7.png",
   width: 1672, height: 941,
 } as const;
 export const GAINES_REGIONS = {
-  "desequilibre-colonnes": { x: 27, y: 53.3, zoom: 1.8, patches: ["inset(0% 0% 0% 0%)"] },
+  "desequilibre-colonnes": { x: 27.8, y: 64, zoom: 1.8, patches: ["inset(0% 0% 0% 0%)"] },
 };
